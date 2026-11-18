@@ -1,14 +1,16 @@
-'use client';
+"use client";
 
-import MediaFields from './MediaFields';
-import { useLessonForm } from './LessonForm';
-import { input, label } from '@/components/ui';
-import type { LessonType } from '@/lib/types';
+import MediaFields from "./MediaFields";
+import { useLessonForm } from "./LessonForm";
+import { input, label } from "@/components/ui";
+import type { LessonType } from "@/lib/types";
 
 const HINT: Record<LessonType, string> = {
-  video: 'Upload an MP4 or paste a link. The duration is read from the file automatically.',
-  audio: 'Upload an MP3 or paste a link. The duration is read from the file automatically.',
-  quiz: 'Quizzes have no media or duration - add the questions afterwards in the Quiz builder.',
+  video:
+    "Upload an MP4 or paste a link. The duration is read from the file automatically.",
+  audio:
+    "Upload an MP3 or paste a link. The duration is read from the file automatically.",
+  quiz: "Quizzes have no media or duration - add the questions afterwards in the Quiz builder.",
 };
 
 /**
@@ -31,8 +33,8 @@ export default function AddLessonFields() {
           name="type"
           className={input}
           value={type}
-          disabled={phase !== 'idle'}
-          onChange={e => setType(e.target.value as LessonType)}
+          disabled={phase !== "idle"}
+          onChange={(e) => setType(e.target.value as LessonType)}
         >
           <option value="video">Video</option>
           <option value="audio">Audio</option>
@@ -43,20 +45,34 @@ export default function AddLessonFields() {
 
       <div>
         <label className={label}>Title</label>
-        <input name="title" required className={input} placeholder="e.g. Listen: Everyday Aloha" />
+        <input
+          name="title"
+          required
+          maxLength={18}
+          className={input}
+          placeholder="e.g. Everyday Aloha"
+        />
       </div>
 
       <div>
-        <label className={label}>Description (text content shown in the lesson)</label>
+        <label className={label}>
+          Description (text content shown in the lesson)
+        </label>
         <textarea name="description" rows={3} className={input} />
       </div>
 
       <div>
         <label className={label}>XP value</label>
-        <input name="xpValue" type="number" min={0} defaultValue={20} className={input} />
+        <input
+          name="xpValue"
+          type="number"
+          min={0}
+          defaultValue={20}
+          className={input}
+        />
       </div>
 
-      {type !== 'quiz' && <MediaFields key={type} type={type} />}
+      {type !== "quiz" && <MediaFields key={type} type={type} />}
     </>
   );
 }

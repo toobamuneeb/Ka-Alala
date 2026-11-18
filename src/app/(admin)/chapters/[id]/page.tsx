@@ -138,8 +138,8 @@ export default async function ChapterDetailPage({
             <input type="hidden" name="chapterId" value={id} />
             <input type="hidden" name="lessonId" value={editing.id} />
             <div>
-              <label className={label}>Title</label>
-              <input name="title" required defaultValue={editing.title} className={input} />
+              <label className={label}>Title (max 18 characters)</label>
+              <input name="title" required maxLength={18} defaultValue={editing.title} className={input} />
             </div>
             <div>
               <label className={label}>Description (text content shown in the lesson)</label>
