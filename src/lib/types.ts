@@ -31,6 +31,8 @@ export interface Lesson {
   media_url: string | null;
   description: string | null;
   duration_seconds: number | null;
+  /** 'YYYY-MM-DD'; null = available immediately. */
+  publish_date: string | null;
 }
 
 export interface QuizOption {

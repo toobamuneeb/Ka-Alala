@@ -46,6 +46,8 @@ export default async function ChapterDetailPage({
   const list = ((chapter.lessons ?? []) as Lesson[]);
   const editing = list.find(l => l.id === query.edit);
   const typedChapter = chapter as Chapter;
+  // Only for the scheduled/published label - the app decides by each learner's local date.
+  const today = new Date().toISOString().slice(0, 10);
 
   return (
     <div className="space-y-8">
@@ -87,6 +89,9 @@ export default async function ChapterDetailPage({
                 <p className="truncate text-xs text-neutral-400">
                   {lesson.xp_value} XP
                   {lesson.duration_seconds ? ` · ${Math.floor(lesson.duration_seconds / 60)}:${String(lesson.duration_seconds % 60).padStart(2, '0')}` : ''}
+                  {lesson.publish_date
+                    ? ` · ${lesson.publish_date > today ? 'scheduled' : 'published'} ${lesson.publish_date}`
+                    : ''}
                   {lesson.media_url ? ' · media linked' : lesson.type !== 'quiz' ? ' · NO MEDIA (app falls back to test file)' : ''}
                 </p>
               </div>
@@ -148,6 +153,14 @@ export default async function ChapterDetailPage({
             <div>
               <label className={label}>XP value</label>
               <input name="xpValue" type="number" min={0} required defaultValue={editing.xp_value} className={input} />
+            </div>
+            <div>
+              <label className={label}>Publish date</label>
+              <input name="publishDate" type="date" defaultValue={editing.publish_date ?? ''} className={input} />
+              <p className="mt-1 text-xs text-neutral-400">
+                Learners can open this lesson from this day on (their local date). Leave
+                blank to make it available right away.
+              </p>
             </div>
             {editing.type !== 'quiz' && (
               <MediaFields

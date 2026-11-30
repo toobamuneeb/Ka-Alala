@@ -36,7 +36,9 @@ export async function middleware(request: NextRequest) {
   // Reachable signed out: the sign-in form, the reset-link request form, and
   // the callback that turns an emailed code into a session. /reset-password is
   // NOT here - it needs the session that callback creates.
-  const isPublic = ['/login', '/forgot-password', '/auth'].some(
+  // /api/subscriptions is called by the mobile app and by Apple / Google, not
+  // by admins - those routes check their own callers.
+  const isPublic = ['/login', '/forgot-password', '/auth', '/api/subscriptions'].some(
     p => path === p || path.startsWith(`${p}/`),
   );
   const isSignedOutOnly = path === '/login' || path === '/forgot-password';

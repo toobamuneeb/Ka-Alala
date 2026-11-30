@@ -209,7 +209,46 @@ to-one. The call sites normalise both shapes rather than asserting either.
 
 ## Media uploads
 
+Picking a file **stages** it; the upload runs when you press **Create/Save
+lesson**. The duration is still read the moment you pick it (locally, from the
+file's metadata — nothing leaves the browser).
+
+`LessonForm` is a client component that owns the whole submit: it intercepts
+submit, uploads the staged file to Supabase Storage with **tus-js-client**
+(resumable), sets `mediaUrl` on the FormData, then calls the server action. So
+the action is invoked directly rather than through the form's `action`
+attribute — which is why `useFormStatus` reports nothing here and the button is
+driven by `phase` instead.
+
+Two reasons the bytes can't go through the server action:
+
+1. It can't receive them. Measured on Next 15.5.23: an 8MB multipart body
+   parses, 10MB fails outright (`Failed to parse body as FormData` /
+   `Unexpected end of form`), whatever `serverActions.bodySizeLimit` says. The
+   value *is* read — set it to 2mb and 4MB breaks — there's just a hard ceiling
+   above it. Same with and without `--turbopack`. It's set to 8mb, the real
+   ceiling, and only badge icons still go that way.
+2. A 500MB single `PUT` is minutes long; one dropped connection and it restarts
+   from zero. TUS sends 6MB chunks (Supabase requires exactly that) and resumes.
+   Verified: interrupted a 60MB upload at 36%, resumed, and it continued from
+   the 18MB the server already had — final object byte-identical.
+
+While uploading, the submit button is disabled and reads `Uploading 42%...`
+(or `Resuming`), with a **Cancel upload** link beside it; the file and type
+inputs lock too, so the staged file can't change mid-flight.
+`findPreviousUploads()` means an upload survives a page reload, which is why
+tus-js-client fingerprints into `localStorage`.
+
 - Video lessons → `chapter_video` bucket, audio lessons → `chapter_audio`, badge icons → `badge_url`.
-- Files are stored at `{chapterId}/{timestamp}.{ext}` and the public URL is saved on the row — the mobile app reads `media_url` / `icon_url` directly.
-- You can also paste an already-hosted `https://` URL instead of uploading.
-- Upload limit is set to 500 MB (`next.config.ts` → `serverActions.bodySizeLimit`).
+- Files are stored at `{chapterId}/{timestamp}.{ext}`; the public URL is saved on the row — the mobile app reads `media_url` / `icon_url` directly.
+- You can paste an already-hosted `https://` URL instead; that field disables while a file is staged, so there's only ever one source.
+
+**Caps to know:** Supabase's project-wide *Upload file size limit* (Storage →
+Settings) is the real ceiling — it defaults to 50MB even on a paid plan.
+Throughput measured around 4.2 MB/s, so budget ~2 minutes for 500MB.
+
+**Requires** `supabase/migrations/20261008000100_admin_storage_uploads.sql` — a
+resumable upload authenticates as the uploading admin (there is no signed
+resumable URL), so `storage.objects` needs a policy allowing admins to write
+these buckets.
+

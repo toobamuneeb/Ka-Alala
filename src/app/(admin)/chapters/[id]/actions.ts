@@ -26,6 +26,15 @@ function resolveMediaUrl(
   return url;
 }
 
+/** Blank = no date (available immediately). */
+function readPublishDate(chapterId: string, formData: FormData): string | null {
+  const raw = String(formData.get("publishDate") ?? "").trim();
+  if (!raw) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(raw)))
+    fail(chapterId, "Publish date must be a valid date.");
+  return raw;
+}
+
 export async function createLesson(formData: FormData) {
   await requireRole("content");
   const chapterId = String(formData.get("chapterId"));
@@ -53,6 +62,7 @@ export async function createLesson(formData: FormData) {
   const order_index = (last?.order_index ?? -1) + 1;
 
   const media_url = resolveMediaUrl(chapterId, type, formData, null);
+  const publish_date = readPublishDate(chapterId, formData);
 
   const { error } = await db.from("lessons").insert({
     chapter_id: chapterId,
@@ -63,6 +73,7 @@ export async function createLesson(formData: FormData) {
     duration_seconds,
     media_url,
     order_index,
+    publish_date,
   });
   if (error) fail(chapterId, error.message);
 
@@ -102,6 +113,7 @@ export async function updateLesson(formData: FormData) {
     formData,
     existing.media_url,
   );
+  const publish_date = readPublishDate(chapterId, formData);
 
   const { error } = await db
     .from("lessons")
@@ -111,6 +123,7 @@ export async function updateLesson(formData: FormData) {
       xp_value: xpValue,
       duration_seconds,
       media_url,
+      publish_date,
     })
     .eq("id", lessonId);
   if (error) fail(chapterId, error.message);

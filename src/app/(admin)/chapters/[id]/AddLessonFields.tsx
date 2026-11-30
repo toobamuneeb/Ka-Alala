@@ -72,6 +72,15 @@ export default function AddLessonFields() {
         />
       </div>
 
+      <div>
+        <label className={label}>Publish date</label>
+        <input name="publishDate" type="date" className={input} />
+        <p className="mt-1 text-xs text-neutral-400">
+          Learners can open this lesson from this day on (their local date). Leave
+          blank to make it available right away.
+        </p>
+      </div>
+
       {type !== "quiz" && <MediaFields key={type} type={type} />}
     </>
   );
