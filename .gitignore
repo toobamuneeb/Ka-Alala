@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Google service account keys - never commit
 ka-alala-*.json
+
+# Apple / Google private keys - never commit
+*.p8
